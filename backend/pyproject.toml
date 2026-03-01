@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "myapp-backend"
+version = "0.1.0"
+description = "MyApp — backend API"
+authors = []
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115"
+uvicorn = { version = "^0.34", extras = ["standard"] }
+sqlalchemy = { version = "^2.0", extras = ["asyncio"] }
+asyncpg = "^0.30"
+alembic = "^1.14"
+pydantic-settings = "^2.7"
+pyjwt = { version = "^2.8", extras = ["crypto"] }
+passlib = { version = "^1.7", extras = ["bcrypt"] }
+bcrypt = ">=4.0,<4.1"
+email-validator = "^2.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.9"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

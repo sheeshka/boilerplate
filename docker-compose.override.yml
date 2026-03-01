@@ -1,0 +1,37 @@
+services:
+  traefik:
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./traefik/traefik.dev.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+
+  site:
+    build:
+      target: deps
+    command: npx next dev
+    volumes:
+      - ./frontend/site/src:/app/src
+      - ./frontend/site/public:/app/public
+      - ./frontend/site/tsconfig.json:/app/tsconfig.json
+
+  admin:
+    build:
+      target: deps
+    command: npx next dev --port 3000
+    volumes:
+      - ./frontend/admin/src:/app/src
+      - ./frontend/admin/public:/app/public
+      - ./frontend/admin/tsconfig.json:/app/tsconfig.json
+
+  backend:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic.ini:/app/alembic.ini
+      - ./backend/certs:/app/certs:ro
+
+  postgres:
+    ports:
+      - "5434:5432"

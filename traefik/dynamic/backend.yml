@@ -1,0 +1,23 @@
+http:
+  routers:
+    backend:
+      rule: "PathPrefix(`/api`)"
+      priority: 100
+      service: backend
+      entryPoints:
+        - web
+
+    backend-secure:
+      rule: "PathPrefix(`/api`)"
+      priority: 100
+      service: backend
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    backend:
+      loadBalancer:
+        servers:
+          - url: "http://app-backend:8000"

@@ -1,0 +1,81 @@
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: app-traefik
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - web
+    labels:
+      - "traefik.enable=false"
+
+  site:
+    build:
+      context: ./frontend/site
+    container_name: app-site
+    restart: unless-stopped
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.site.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.site.entrypoints=web"
+      - "traefik.http.services.site.loadbalancer.server.port=3000"
+
+  admin:
+    build:
+      context: ./frontend/admin
+    container_name: app-admin
+    restart: unless-stopped
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.admin.rule=Host(`admin.${DOMAIN}`)"
+      - "traefik.http.routers.admin.entrypoints=web"
+      - "traefik.http.services.admin.loadbalancer.server.port=3000"
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        ENVIRONMENT: local
+    container_name: app-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - web
+      - internal
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: app-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+networks:
+  web:
+    name: boilerplate_web
+  internal:
+
+volumes:
+  postgres_data:
